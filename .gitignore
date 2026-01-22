@@ -1,1 +1,4 @@
 secrets.sh
+.env
+run.ps1
+mlflow-training_client 

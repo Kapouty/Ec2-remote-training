@@ -3,7 +3,7 @@ name: californian_housing_market
 
 docker_env:
   # Name of the image we'll be running a container from
-  image: jedha/sample-mlflow-server
+  image: ibraba/mlflow-remote-training
   # Volume binding
   volumes: ["$(pwd):/home/app"]
   # Set environment variables
