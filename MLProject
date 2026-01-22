@@ -1,26 +1,24 @@
-# Name of the experiment (and the new docker image that MLFlow will create when running the file)
-name: californian_housing_market 
+name: californian_housing_market
 
-docker_env:
-  # Name of the image we'll be running a container from
-  image: ibraba/mlflow-remote-training
-  # Volume binding
-  volumes: ["$(pwd):/home/app"]
-  # Set environment variables
-  environment: [
-      "MLFLOW_TRACKING_URI", 
-      "AWS_ACCESS_KEY_ID",
-      "AWS_SECRET_ACCESS_KEY",
-      "BACKEND_STORE_URI",
-      "ARTIFACT_ROOT"
-    ]
-    
 entry_points:
-  main:
+  local:
     parameters:
-      # Parameter for our training
-      n_estimators: {type: int, default: 15} 
-      # Parameter for our training
-      min_samples_split: {type: int, default: 3} 
-    # Command that will be run when running that file 
-    command: "python train.py --n_estimators {n_estimators} --min_samples_split {min_samples_split}" 
+      n_estimators: {type: int, default: 15}
+      min_samples_split: {type: int, default: 3}
+    command: "python train.py --n_estimators {n_estimators} --min_samples_split {min_samples_split}"
+
+  docker:
+    docker_env:
+      image: ibraba/mlflow-remote-training
+      volumes:
+        - "C:/Users/dhiel/path/to/project:/home/app"
+      environment:
+        - MLFLOW_TRACKING_URI
+        - AWS_ACCESS_KEY_ID
+        - AWS_SECRET_ACCESS_KEY
+        - BACKEND_STORE_URI
+        - ARTIFACT_ROOT
+    parameters:
+      n_estimators: {type: int, default: 15}
+      min_samples_split: {type: int, default: 3}
+    command: "python train.py --n_estimators {n_estimators} --min_samples_split {min_samples_split}"
