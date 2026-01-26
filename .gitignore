@@ -3,3 +3,5 @@ secrets.sh
 run.ps1
 mlflow-training_client 
 secrets.ps1
+mlruns
+cal-housing.pem

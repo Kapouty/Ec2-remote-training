@@ -11,7 +11,7 @@ entry_points:
     docker_env:
       image: ibraba/mlflow-remote-training
       volumes:
-        - "C:/Users/dhiel/path/to/project:/home/app"
+        - "C:/Users/dhiel/VisualStudioCodeProjects/DsFullStack/Deployment/RemoteTraining:/home/app"
       environment:
         - MLFLOW_TRACKING_URI
         - AWS_ACCESS_KEY_ID

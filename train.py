@@ -1,56 +1,61 @@
 import argparse
-import pandas as pd
 import time
+import pandas as pd
 import mlflow
-from mlflow.models.signature import infer_signature
-from sklearn.model_selection import train_test_split 
-from sklearn.preprocessing import  StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import Pipeline
 
 
-if __name__ == "__main__":
-
-    print("training model...")
-    
-    # Time execution
+def main():
+    print("Starting training job...")
     start_time = time.time()
 
-    # Call mlflow autolog
-    mlflow.sklearn.autolog() 
-
-    # Parse arguments
     parser = argparse.ArgumentParser()
-    parser.add_argument("--n_estimators", default=1)
-    parser.add_argument("--min_samples_split", default=2)
+    parser.add_argument("--n_estimators", type=int, default=15)
+    parser.add_argument("--min_samples_split", type=int, default=3)
     args = parser.parse_args()
 
-    with mlflow.start_run() as run:
+    # IMPORTANT:
+    # - Do NOT call mlflow.start_run()
+    # - Do NOT call mlflow.set_experiment()
+    # MLflow Projects already manages the run context
 
-        # Import dataset
-        df = pd.read_csv("https://julie-2-next-resources.s3.eu-west-3.amazonaws.com/full-stack-full-time/linear-regression-ft/californian-housing-market-ft/california_housing_market.csv")
+    mlflow.sklearn.autolog()
 
-        # X, y split 
-        X = df.iloc[:, :-1]
-        y = df.iloc[:, -1]
+    df = pd.read_csv(
+        "https://julie-2-next-resources.s3.eu-west-3.amazonaws.com/"
+        "full-stack-full-time/linear-regression-ft/"
+        "californian-housing-market-ft/california_housing_market.csv"
+    )
 
-        # Train / test split 
-        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size = 0.2)
+    X = df.iloc[:, :-1]
+    y = df.iloc[:, -1]
 
-        # Pipeline 
-        n_estimators = int(args.n_estimators)
-        min_samples_split=int(args.min_samples_split)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
 
-        model = Pipeline(steps=[
-            ("standard_scaler", StandardScaler()),
-            ("Regressor",RandomForestRegressor(n_estimators=n_estimators, min_samples_split=min_samples_split))
-        ])
+    model = Pipeline(
+        steps=[
+            ("scaler", StandardScaler()),
+            (
+                "regressor",
+                RandomForestRegressor(
+                    n_estimators=args.n_estimators,
+                    min_samples_split=args.min_samples_split,
+                    random_state=42,
+                ),
+            ),
+        ]
+    )
 
-        # Log experiment to MLFlow
+    model.fit(X_train, y_train)
 
-        #with mlflow.start_run(experiment_id = experiment.experiment_id):
-        model.fit(X_train, y_train)
-        predictions = model.predict(X_train)
-        
-    print("...Done!")
-    print(f"---Total training time: {time.time()-start_time}")
+    print("Training completed successfully.")
+    print(f"Total time: {time.time() - start_time:.2f}s")
+
+
+if __name__ == "__main__":
+    main()
